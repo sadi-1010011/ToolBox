@@ -61,7 +61,7 @@ export default function Home() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none hidden sm:flex">
+        <div className="absolute inset-y-0 right-0 pr-3 items-center pointer-events-none hidden sm:flex">
           <kbd className="inline-flex items-center gap-1 rounded border bg-muted px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground">
             <span className="text-xs">⌘</span>K
           </kbd>

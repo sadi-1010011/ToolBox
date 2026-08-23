@@ -5,7 +5,7 @@ import { ToolLayout } from "@/components/tools/ToolLayout";
 import { tools } from "@/lib/registry";
 import { Copy, Trash2, CheckCircle2 } from "lucide-react";
 
-const tool = tools.find((t) => t.id === "hash-calculator")!;
+const tool = tools.find((t) => t.id === "text-hash-generator")!;
 
 export default function HashCalculatorPage() {
   const [input, setInput] = useState("");

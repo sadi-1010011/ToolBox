@@ -28,6 +28,28 @@
 - **Percentage Calculator**: Easily calculate percentage of, what percent is, and percentage change.
 - **Age / Date Difference**: Calculate the exact time difference (years, months, days, and total days) between two dates.
 
+### Image Tools
+- **Image Compressor**: Compress your images and reduce file sizes with a custom quality slider, comparing original and compressed sizes.
+- **Image Resizer**: Fast local image resizing by exact pixel dimensions or scale presets, maintaining aspect ratio.
+- **Image Converter**: Easily convert any image to PNG, JPG, or WebP instantly.
+
+### File Tools
+- **File Hash**: Calculate secure cryptographic hashes (SHA-256, SHA-384, SHA-512) for any uploaded file directly in your browser.
+- **JSON ↔ CSV**: Instantly convert complex data between JSON and CSV formats with error handling and one-click copy/download.
+
+### Date Tools
+- **Timestamp Converter**: Convert Unix timestamps (seconds or milliseconds) to Local, UTC, ISO 8601, and relative human-readable times.
+- **Date Calculator**: Easily add or subtract years, months, weeks, and days from any specific date.
+
+### Security Tools
+- **Password Generator**: Generate highly secure, random passwords locally. Configure length and character types (uppercase, lowercase, numbers, symbols) and exclude ambiguous characters.
+- **Text Hash Generator**: Calculate cryptographic hashes (MD5, SHA1, SHA256) for text strings.
+
+### Generators
+- **Lorem Ipsum**: Generate placeholder text customized by words, sentences, or paragraphs with a single click.
+- **QR Code Generator**: Create customizable QR codes locally with adjustable colors, sizes, and error correction levels. Download as PNG or SVG.
+- **UUID Generator**: Generate secure v4 UUIDs instantly.
+
 ### Text Tools
 - **Word & Character Counter**: Get real-time stats for words, characters, lines, and paragraphs.
 - **Case Converter**: Transform text between UPPERCASE, lowercase, Title Case, camelCase, PascalCase, snake_case, and kebab-case.
