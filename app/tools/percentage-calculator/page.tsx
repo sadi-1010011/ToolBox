@@ -82,7 +82,7 @@ export default function PercentageCalculatorPage() {
           
           <div className="hidden sm:block text-muted-foreground">→</div>
           
-          <div className="flex-1 w-full sm:w-auto bg-primary/10 text-primary border border-primary/20 rounded-xl p-4 flex items-center justify-center sm:justify-start min-h-[4rem]">
+          <div className="flex-1 w-full sm:w-auto bg-primary/10 text-primary border border-primary/20 rounded-xl p-4 flex items-center justify-center sm:justify-start min-h-16">
             <span className="text-3xl font-bold break-all">
               {res1 || "-"}
             </span>
@@ -112,7 +112,7 @@ export default function PercentageCalculatorPage() {
           
           <div className="hidden sm:block text-muted-foreground">→</div>
           
-          <div className="flex-1 w-full sm:w-auto bg-primary/10 text-primary border border-primary/20 rounded-xl p-4 flex items-center justify-center sm:justify-start min-h-[4rem]">
+          <div className="flex-1 w-full sm:w-auto bg-primary/10 text-primary border border-primary/20 rounded-xl p-4 flex items-center justify-center sm:justify-start min-h-16">
             <span className="text-3xl font-bold break-all">
               {res2 ? `${res2}%` : "-"}
             </span>
@@ -143,7 +143,7 @@ export default function PercentageCalculatorPage() {
           
           <div className="hidden sm:block text-muted-foreground">→</div>
           
-          <div className="flex-1 w-full sm:w-auto bg-primary/10 text-primary border border-primary/20 rounded-xl p-4 flex items-center justify-center sm:justify-start min-h-[4rem]">
+          <div className="flex-1 w-full sm:w-auto bg-primary/10 text-primary border border-primary/20 rounded-xl p-4 flex items-center justify-center sm:justify-start min-h-16">
             <span className="text-3xl font-bold break-all">
               {res3 || "-"}
             </span>

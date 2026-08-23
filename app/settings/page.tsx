@@ -13,23 +13,6 @@ export default function SettingsPage() {
     setMounted(true);
   }, []);
 
-  // Handle theme changes
-  useEffect(() => {
-    if (!mounted) return;
-    const root = window.document.documentElement;
-    
-    if (settings.theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-      root.classList.remove("light", "dark");
-      root.classList.add(systemTheme);
-    } else {
-      root.classList.remove("light", "dark");
-      root.classList.add(settings.theme);
-    }
-  }, [settings.theme, mounted]);
-
   if (!mounted) return null;
 
   return (
