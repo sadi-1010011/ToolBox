@@ -3,7 +3,8 @@
 import { useState, useRef } from "react";
 import { ToolLayout } from "@/components/tools/ToolLayout";
 import { tools } from "@/lib/registry";
-import { UploadCloud, Download, FileImage, Trash2, ArrowRight } from "lucide-react";
+import { Download, FileImage, Trash2, ArrowRight } from "lucide-react";
+import { DropZone } from "@/components/ui/DropZone";
 
 const tool = tools.find((t) => t.id === "image-converter")!;
 
@@ -19,10 +20,7 @@ export default function ImageConverterPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleFile = (file: File) => {
     if (!file.type.startsWith("image/")) {
       alert("Please upload an image file.");
       return;
@@ -103,28 +101,12 @@ export default function ImageConverterPage() {
       <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500">
         
         {!originalPreview ? (
-          <div 
-            className="bg-card border-2 border-dashed border-border rounded-xl p-12 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-muted/50 transition-colors shadow-sm min-h-100"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
-              <UploadCloud className="w-8 h-8" />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">Upload an Image</h3>
-            <p className="text-muted-foreground text-sm max-w-sm mb-6">
-              Convert your images between PNG, JPG, and WebP instantly directly in your browser.
-            </p>
-            <button className="px-6 py-2.5 bg-primary text-primary-foreground font-medium rounded-lg text-sm transition-colors shadow-sm">
-              Select Image
-            </button>
-            <input
-              type="file"
-              ref={fileInputRef}
-              className="hidden"
-              accept="image/*"
-              onChange={handleFileChange}
-            />
-          </div>
+          <DropZone
+            onFileDrop={handleFile}
+            accept="image/*"
+            label="Upload an Image"
+            description="Convert your images between PNG, JPG, and WebP instantly in your browser."
+          />
         ) : (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-center gap-4 bg-card border border-border p-4 rounded-xl shadow-sm">

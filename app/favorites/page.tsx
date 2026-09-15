@@ -22,7 +22,10 @@ export default function FavoritesPage() {
   if (!mounted) return null;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div
+      className="space-y-8"
+      style={{ animation: "fade-in-up 0.4s ease-out" }}
+    >
       <header>
         <h1 className="text-3xl font-bold tracking-tight mb-2">Favorites</h1>
         <p className="text-muted-foreground">Your most frequently used tools.</p>

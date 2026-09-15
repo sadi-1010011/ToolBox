@@ -1,16 +1,39 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { Search } from "lucide-react";
+import {
+  Search,
+  Code,
+  Type,
+  Hash,
+  ImageIcon,
+  FolderOpen,
+  Calendar,
+  Shield,
+  Sparkles,
+  LayoutGrid,
+} from "lucide-react";
 import { tools, categories, Category } from "@/lib/registry";
 import { useAppStore } from "@/lib/store";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { cn } from "@/lib/utils";
 
+const categoryIcons: Record<string, React.ElementType> = {
+  All: LayoutGrid,
+  Developer: Code,
+  Text: Type,
+  Numbers: Hash,
+  Images: ImageIcon,
+  Files: FolderOpen,
+  Dates: Calendar,
+  Security: Shield,
+  Generators: Sparkles,
+};
+
 export default function Home() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<Category | "All">("All");
-  
+
   const { favorites, recent } = useAppStore();
   const [mounted, setMounted] = useState(false);
 
@@ -43,7 +66,10 @@ export default function Home() {
   }, [recent, mounted]);
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-500">
+    <div
+      className="space-y-10"
+      style={{ animation: "fade-in-up 0.4s ease-out" }}
+    >
       <header className="mb-8 hidden sm:block">
         <h1 className="text-3xl font-bold tracking-tight mb-2">Welcome to ToolBox</h1>
         <p className="text-muted-foreground">Your local, fast, and private collection of utilities.</p>
@@ -68,40 +94,34 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Categories */}
+      {/* Categories with icons */}
       <div className="flex space-x-2 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button
-          onClick={() => setActiveCategory("All")}
-          className={cn(
-            "whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors",
-            activeCategory === "All"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-          )}
-        >
-          All
-        </button>
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setActiveCategory(cat)}
-            className={cn(
-              "whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors",
-              activeCategory === cat
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-            )}
-          >
-            {cat}
-          </button>
-        ))}
+        {(["All", ...categories] as const).map((cat) => {
+          const Icon = categoryIcons[cat] || LayoutGrid;
+          const isActive = activeCategory === cat;
+          return (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat as Category | "All")}
+              className={cn(
+                "whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-1.5",
+                isActive
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+              )}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {cat}
+            </button>
+          );
+        })}
       </div>
 
       {/* Main Content Areas */}
       {search === "" && activeCategory === "All" ? (
         <>
           {mounted && favoriteTools.length > 0 && (
-            <section>
+            <section style={{ animation: "fade-in-up 0.4s ease-out 0.05s both" }}>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold tracking-tight">Favorites</h2>
               </div>
@@ -114,7 +134,7 @@ export default function Home() {
           )}
 
           {mounted && recentTools.length > 0 && (
-            <section>
+            <section style={{ animation: "fade-in-up 0.4s ease-out 0.1s both" }}>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold tracking-tight">Recently Used</h2>
               </div>
@@ -126,7 +146,7 @@ export default function Home() {
             </section>
           )}
 
-          <section>
+          <section style={{ animation: "fade-in-up 0.4s ease-out 0.15s both" }}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold tracking-tight">All Tools</h2>
             </div>
@@ -138,7 +158,7 @@ export default function Home() {
           </section>
         </>
       ) : (
-        <section>
+        <section style={{ animation: "fade-in-up 0.3s ease-out" }}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold tracking-tight">Results</h2>
           </div>

@@ -5,10 +5,15 @@ import { tools } from "@/lib/registry";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { Clock, Trash2 } from "lucide-react";
 import { useState, useEffect, useMemo } from "react";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/Toast";
 
 export default function RecentPage() {
   const { recent, clearRecent } = useAppStore();
   const [mounted, setMounted] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     setMounted(true);
@@ -24,20 +29,23 @@ export default function RecentPage() {
   if (!mounted) return null;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div
+      className="space-y-8"
+      style={{ animation: "fade-in-up 0.4s ease-out" }}
+    >
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Recent</h1>
           <p className="text-muted-foreground">Tools you&apos;ve used recently.</p>
         </div>
         {recentTools.length > 0 && (
-          <button
-            onClick={clearRecent}
-            className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+          <Button
+            variant="destructive"
+            onClick={() => setConfirmOpen(true)}
           >
             <Trash2 className="w-4 h-4" />
             Clear History
-          </button>
+          </Button>
         )}
       </header>
 
@@ -58,6 +66,18 @@ export default function RecentPage() {
           </p>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Clear History"
+        description="This will remove your entire recently used tools history. This action cannot be undone."
+        confirmLabel="Clear History"
+        onConfirm={() => {
+          clearRecent();
+          toast("Recent history cleared", "success");
+        }}
+      />
     </div>
   );
 }

@@ -3,8 +3,9 @@
 import { useState, useRef } from "react";
 import { ToolLayout } from "@/components/tools/ToolLayout";
 import { tools } from "@/lib/registry";
-import { UploadCloud, FileKey, Trash2, Copy, Check } from "lucide-react";
+import { FileKey, Trash2, Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DropZone } from "@/components/ui/DropZone";
 
 const tool = tools.find((t) => t.id === "file-hash")!;
 
@@ -30,11 +31,8 @@ export default function FileHashPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (!selectedFile) return;
-
-    setFile(selectedFile);
+  const handleFile = async (file: File) => {
+    setFile(file);
     setIsProcessing(true);
     
     // Clear previous hashes
@@ -46,7 +44,7 @@ export default function FileHashPage() {
 
     try {
       // Read the file as an ArrayBuffer
-      const arrayBuffer = await selectedFile.arrayBuffer();
+      const arrayBuffer = await file.arrayBuffer();
 
       // Calculate hashes concurrently
       const algos: HashAlgorithm[] = ["SHA-256", "SHA-384", "SHA-512"];
@@ -94,27 +92,12 @@ export default function FileHashPage() {
       <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in duration-500">
         
         {!file ? (
-          <div 
-            className="bg-card border-2 border-dashed border-border rounded-xl p-12 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-muted/50 transition-colors shadow-sm min-h-100"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
-              <UploadCloud className="w-8 h-8" />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">Upload a File</h3>
-            <p className="text-muted-foreground text-sm max-w-sm mb-6">
-              Select any file to calculate its cryptographic hashes. The file never leaves your device.
-            </p>
-            <button className="px-6 py-2.5 bg-primary text-primary-foreground font-medium rounded-lg text-sm transition-colors shadow-sm">
-              Select File
-            </button>
-            <input
-              type="file"
-              ref={fileInputRef}
-              className="hidden"
-              onChange={handleFileChange}
-            />
-          </div>
+          <DropZone
+            onFileDrop={handleFile}
+            accept="*/*"
+            label="Upload a File"
+            description="Select any file to calculate its cryptographic hashes. The file never leaves your device."
+          />
         ) : (
           <div className="space-y-6">
             <div className="flex items-center justify-between bg-card border border-border p-4 rounded-xl shadow-sm">

@@ -3,7 +3,10 @@
 import { useState, useRef, useEffect } from "react";
 import { ToolLayout } from "@/components/tools/ToolLayout";
 import { tools } from "@/lib/registry";
-import { UploadCloud, Download, Image as ImageIcon, Trash2, Lock, Unlock } from "lucide-react";
+import { Download, Image as ImageIcon, Trash2, Lock, Unlock } from "lucide-react";
+import { DropZone } from "@/components/ui/DropZone";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 
 const tool = tools.find((t) => t.id === "image-resizer")!;
 
@@ -11,19 +14,16 @@ export default function ImageResizerPage() {
   const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [originalPreview, setOriginalPreview] = useState<string | null>(null);
   const [originalDimensions, setOriginalDimensions] = useState<{ w: number; h: number } | null>(null);
-  
+
   const [resizedUrl, setResizedUrl] = useState<string | null>(null);
-  
+
   const [width, setWidth] = useState<string>("800");
   const [height, setHeight] = useState<string>("600");
   const [maintainAspect, setMaintainAspect] = useState(true);
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleFile = (file: File) => {
     if (!file.type.startsWith("image/")) {
       alert("Please upload an image file.");
       return;
@@ -32,7 +32,7 @@ export default function ImageResizerPage() {
     setOriginalFile(file);
     const url = URL.createObjectURL(file);
     setOriginalPreview(url);
-    
+
     const img = new Image();
     img.src = url;
     img.onload = () => {
@@ -43,10 +43,15 @@ export default function ImageResizerPage() {
     };
   };
 
+  // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = e.target.files?.[0];
+  //   if (file) handleFile(file);
+  // };
+
   const handleWidthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setWidth(val);
-    
+
     const wNum = parseInt(val, 10);
     if (!isNaN(wNum) && wNum > 0 && maintainAspect && originalDimensions) {
       const ratio = originalDimensions.h / originalDimensions.w;
@@ -58,7 +63,7 @@ export default function ImageResizerPage() {
   const handleHeightChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setHeight(val);
-    
+
     const hNum = parseInt(val, 10);
     if (!isNaN(hNum) && hNum > 0 && maintainAspect && originalDimensions) {
       const ratio = originalDimensions.w / originalDimensions.h;
@@ -78,10 +83,10 @@ export default function ImageResizerPage() {
       const canvas = document.createElement("canvas");
       canvas.width = targetW;
       canvas.height = targetH;
-      
+
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      
+
       ctx.drawImage(img, 0, 0, targetW, targetH);
       const dataUrl = canvas.toDataURL(type);
       setResizedUrl(dataUrl);
@@ -91,10 +96,10 @@ export default function ImageResizerPage() {
   // Debounce the resizing operation to avoid lag while typing
   useEffect(() => {
     if (!originalPreview || !originalFile) return;
-    
+
     const w = parseInt(width, 10);
     const h = parseInt(height, 10);
-    
+
     if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) return;
 
     const timer = setTimeout(() => {
@@ -125,60 +130,40 @@ export default function ImageResizerPage() {
 
   return (
     <ToolLayout tool={tool}>
-      <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500">
-        
+      <div className="max-w-4xl mx-auto space-y-6" style={{ animation: "fade-in-up 0.3s ease-out" }}>
+
         {!originalPreview ? (
-          <div 
-            className="bg-card border-2 border-dashed border-border rounded-xl p-12 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-muted/50 transition-colors shadow-sm min-h-100"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
-              <UploadCloud className="w-8 h-8" />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">Upload an Image</h3>
-            <p className="text-muted-foreground text-sm max-w-sm mb-6">
-              Select an image to resize. All processing happens securely in your browser.
-            </p>
-            <button className="px-6 py-2.5 bg-primary text-primary-foreground font-medium rounded-lg text-sm transition-colors shadow-sm">
-              Select Image
-            </button>
-            <input
-              type="file"
-              ref={fileInputRef}
-              className="hidden"
-              accept="image/*"
-              onChange={handleFileChange}
-            />
-          </div>
+          <DropZone
+            onFileDrop={handleFile}
+            accept="image/*"
+            label="Upload an Image"
+            description="Drag and drop, or click to select an image. All processing happens securely in your browser."
+          />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
+
             {/* Controls sidebar */}
             <div className="lg:col-span-1 bg-card border border-border rounded-xl p-4 shadow-sm flex flex-col gap-6">
-              
+
               <div className="flex justify-between items-center pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Resize Options</h3>
-                <button
-                  onClick={handleClear}
-                  className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded transition-colors"
-                  title="Clear"
-                >
+                <Button variant="ghost" size="icon" onClick={handleClear} title="Clear">
                   <Trash2 className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-4">
                 <div className="flex gap-4">
                   <div className="flex-1 space-y-1.5">
                     <label className="text-sm font-medium text-foreground">Width (px)</label>
-                    <input
+                    <Input
                       type="number"
                       value={width}
                       onChange={handleWidthChange}
-                      className="w-full px-3 py-2 bg-muted border-none rounded-lg text-sm font-mono focus:ring-2 focus:ring-primary outline-none"
+                      monospace
                     />
                   </div>
-                  
+
                   <div className="flex flex-col justify-end pb-2">
                     <button
                       onClick={toggleAspect}
@@ -191,11 +176,11 @@ export default function ImageResizerPage() {
 
                   <div className="flex-1 space-y-1.5">
                     <label className="text-sm font-medium text-foreground">Height (px)</label>
-                    <input
+                    <Input
                       type="number"
                       value={height}
                       onChange={handleHeightChange}
-                      className="w-full px-3 py-2 bg-muted border-none rounded-lg text-sm font-mono focus:ring-2 focus:ring-primary outline-none"
+                      monospace
                     />
                   </div>
                 </div>
@@ -210,23 +195,24 @@ export default function ImageResizerPage() {
               <div className="space-y-3">
                 <label className="text-sm font-medium text-foreground">Quick Presets</label>
                 <div className="grid grid-cols-2 gap-2">
-                  <button onClick={() => applyPreset(0.25)} className="px-3 py-2 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-lg text-xs transition-colors">25%</button>
-                  <button onClick={() => applyPreset(0.5)} className="px-3 py-2 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-lg text-xs transition-colors">50%</button>
-                  <button onClick={() => applyPreset(0.75)} className="px-3 py-2 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-lg text-xs transition-colors">75%</button>
-                  <button onClick={() => applyPreset(2)} className="px-3 py-2 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-lg text-xs transition-colors">200%</button>
+                  <Button variant="secondary" size="sm" onClick={() => applyPreset(0.25)}>25%</Button>
+                  <Button variant="secondary" size="sm" onClick={() => applyPreset(0.5)}>50%</Button>
+                  <Button variant="secondary" size="sm" onClick={() => applyPreset(0.75)}>75%</Button>
+                  <Button variant="secondary" size="sm" onClick={() => applyPreset(2)}>200%</Button>
                 </div>
               </div>
 
               {resizedUrl && (
                 <div className="mt-auto pt-4">
-                  <a
-                    href={resizedUrl}
-                    download={`resized-${originalFile?.name}`}
-                    className="w-full py-2.5 bg-primary text-primary-foreground font-medium rounded-lg text-sm transition-colors shadow-sm flex items-center justify-center gap-2"
-                  >
-                    <Download className="w-4 h-4" />
-                    Download Resized
-                  </a>
+                  <Button asChild variant="primary" size="lg" className="w-full">
+                    <a
+                      href={resizedUrl}
+                      download={`resized-${originalFile?.name}`}
+                    >
+                      <Download className="w-4 h-4" />
+                      Download Resized
+                    </a>
+                  </Button>
                 </div>
               )}
             </div>
