@@ -109,3 +109,14 @@
   0%, 100% { border-color: var(--primary); opacity: 0.6; }
   50% { border-color: var(--primary); opacity: 1; }
 }
+
+/* Fullscreen tool body height expansion */
+.tool-fullscreen-body .h-\[calc\(100vh-250px\)\] {
+  height: calc(100vh - 6rem);
+}
+.tool-fullscreen-body .h-\[calc\(100vh-350px\)\] {
+  height: calc(100vh - 11rem);
+}
+.tool-fullscreen-body .h-\[78vh\] {
+  height: calc(100vh - 6rem);
+}

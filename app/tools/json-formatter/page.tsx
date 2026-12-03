@@ -1,17 +1,145 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tools/ToolLayout";
 import { tools } from "@/lib/registry";
 import { Copy, Download, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 
 const tool = tools.find((t) => t.id === "json-formatter")!;
 
+type TokenType =
+  | "key"
+  | "string"
+  | "number"
+  | "boolean"
+  | "null"
+  | "bracket"
+  | "punctuation"
+  | "whitespace";
+
+interface JsonToken {
+  type: TokenType;
+  value: string;
+  depth?: number;
+}
+
+const BRACKET_COLORS = [
+  "text-[#b8860b] dark:text-[#ffd700]",
+  "text-[#af00db] dark:text-[#da70d6]",
+  "text-[#0451a5] dark:text-[#179fff]",
+];
+
+const TOKEN_CLASSES: Record<Exclude<TokenType, "bracket" | "whitespace">, string> = {
+  key: "text-[#0451a5] dark:text-[#9cdcfe]",
+  string: "text-[#a31515] dark:text-[#ce9178]",
+  number: "text-[#098658] dark:text-[#b5cea8]",
+  boolean: "text-[#0000ff] dark:text-[#569cd6]",
+  null: "text-[#0000ff] dark:text-[#569cd6]",
+  punctuation: "text-muted-foreground",
+};
+
+function tokenizeJSON(json: string): JsonToken[] {
+  const tokens: JsonToken[] = [];
+  let i = 0;
+  let depth = 0;
+  const len = json.length;
+
+  while (i < len) {
+    const ch = json[i];
+
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
+      let j = i + 1;
+      while (j < len && (json[j] === " " || json[j] === "\t" || json[j] === "\n" || json[j] === "\r")) {
+        j++;
+      }
+      tokens.push({ type: "whitespace", value: json.slice(i, j) });
+      i = j;
+      continue;
+    }
+
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < len) {
+        if (json[j] === "\\") {
+          j += 2;
+        } else if (json[j] === '"') {
+          j++;
+          break;
+        } else {
+          j++;
+        }
+      }
+      let k = j;
+      while (k < len && (json[k] === " " || json[k] === "\t" || json[k] === "\n" || json[k] === "\r")) {
+        k++;
+      }
+      const isKey = json[k] === ":";
+      tokens.push({ type: isKey ? "key" : "string", value: json.slice(i, j) });
+      i = j;
+      continue;
+    }
+
+    if (ch === "{" || ch === "[") {
+      tokens.push({ type: "bracket", value: ch, depth });
+      depth++;
+      i++;
+      continue;
+    }
+
+    if (ch === "}" || ch === "]") {
+      depth = Math.max(0, depth - 1);
+      tokens.push({ type: "bracket", value: ch, depth });
+      i++;
+      continue;
+    }
+
+    if (ch === ":" || ch === ",") {
+      tokens.push({ type: "punctuation", value: ch });
+      i++;
+      continue;
+    }
+
+    if (ch === "-" || (ch >= "0" && ch <= "9")) {
+      const match = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(json.slice(i));
+      if (match) {
+        tokens.push({ type: "number", value: match[0] });
+        i += match[0].length;
+        continue;
+      }
+    }
+
+    if (json.startsWith("true", i)) {
+      tokens.push({ type: "boolean", value: "true" });
+      i += 4;
+      continue;
+    }
+
+    if (json.startsWith("false", i)) {
+      tokens.push({ type: "boolean", value: "false" });
+      i += 5;
+      continue;
+    }
+
+    if (json.startsWith("null", i)) {
+      tokens.push({ type: "null", value: "null" });
+      i += 4;
+      continue;
+    }
+
+    tokens.push({ type: "punctuation", value: ch });
+    i++;
+  }
+
+  return tokens;
+}
+
 export default function JSONFormatterPage() {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const tokens = useMemo(() => (output ? tokenizeJSON(output) : []), [output]);
 
   const formatJSON = (spaces: number = 2) => {
     try {
@@ -83,7 +211,7 @@ export default function JSONFormatterPage() {
             placeholder="Paste JSON here..."
             spellCheck="false"
           />
-          
+
           <div className="p-4 bg-muted border-t border-border flex items-center gap-3">
             <button
               onClick={() => formatJSON(2)}
@@ -123,7 +251,7 @@ export default function JSONFormatterPage() {
               </button>
             </div>
           </div>
-          
+
           <div className="flex-1 relative overflow-auto p-4 bg-card">
             {error ? (
               <div className="flex items-start gap-3 p-4 bg-destructive/10 text-destructive rounded-lg border border-destructive/20 text-sm font-mono">
@@ -132,10 +260,23 @@ export default function JSONFormatterPage() {
               </div>
             ) : (
               <pre className="font-mono text-sm leading-relaxed whitespace-pre-wrap break-all">
-                {output}
+                {tokens.map((token, idx) => {
+                  if (token.type === "whitespace") {
+                    return token.value;
+                  }
+                  const className =
+                    token.type === "bracket"
+                      ? BRACKET_COLORS[(token.depth ?? 0) % BRACKET_COLORS.length]
+                      : TOKEN_CLASSES[token.type];
+                  return (
+                    <span key={idx} className={className}>
+                      {token.value}
+                    </span>
+                  );
+                })}
               </pre>
             )}
-            
+
             {!output && !error && (
               <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm italic">
                 Output will appear here

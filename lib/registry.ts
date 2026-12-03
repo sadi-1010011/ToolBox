@@ -23,6 +23,9 @@ import {
   AlignLeft,
   QrCode,
   MessageSquare,
+  ShieldCheck,
+  FileCode2,
+  FileText,
 } from "lucide-react";
 import { ForwardRefExoticComponent, RefAttributes } from "react";
 import { LucideProps } from "lucide-react";
@@ -124,6 +127,15 @@ export const tools: Tool[] = [
     keywords: ["diff", "compare", "text", "difference", "changes"],
     route: "/tools/text-diff",
   },
+  {
+    id: "markdown-editor",
+    name: "Markdown Viewer & Editor",
+    category: "Text",
+    description: "Write and preview GitHub-flavored Markdown side by side, or export HTML.",
+    icon: FileText,
+    keywords: ["markdown", "md", "viewer", "editor", "preview", "html", "gfm", "text"],
+    route: "/tools/markdown-editor",
+  },
   // Numbers
   {
     id: "unit-converter",
@@ -179,6 +191,24 @@ export const tools: Tool[] = [
     icon: FileImage,
     keywords: ["image", "convert", "format", "png", "jpg", "jpeg", "webp"],
     route: "/tools/image-converter",
+  },
+  {
+    id: "image-metadata",
+    name: "Image Metadata & Stripper",
+    category: "Images",
+    description: "Inspect EXIF, camera, and GPS metadata, and download a stripped copy.",
+    icon: ShieldCheck,
+    keywords: ["exif", "metadata", "gps", "privacy", "strip", "remove", "image", "photo"],
+    route: "/tools/image-metadata",
+  },
+  {
+    id: "svg-viewer",
+    name: "SVG Viewer & Optimizer",
+    category: "Images",
+    description: "Preview SVGs on custom backgrounds, minify, and export React JSX or Data URIs.",
+    icon: FileCode2,
+    keywords: ["svg", "vector", "optimize", "minify", "react", "jsx", "data uri", "preview"],
+    route: "/tools/svg-viewer",
   },
   // Files
   {

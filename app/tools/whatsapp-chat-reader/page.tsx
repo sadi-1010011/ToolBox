@@ -305,7 +305,7 @@ export default function WhatsAppChatReaderPage() {
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-border overflow-hidden shadow-md flex flex-col h-[78vh] min-h-[540px] bg-[#efeae2] dark:bg-[#0b141a]">
+          <div className="rounded-xl border border-border overflow-hidden shadow-md flex flex-col h-[78vh] min-h-135 bg-[#efeae2] dark:bg-[#0b141a]">
             {/* WhatsApp Header */}
             <div className="bg-[#f0f2f5] dark:bg-[#202c33] px-4 py-2.5 border-b border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
@@ -335,7 +335,7 @@ export default function WhatsAppChatReaderPage() {
                     <select
                       value={selfName}
                       onChange={(e) => setSelfName(e.target.value)}
-                      className="bg-transparent font-medium focus:outline-none cursor-pointer max-w-[130px] truncate"
+                      className="bg-transparent font-medium focus:outline-none cursor-pointer max-w-32.5 truncate"
                     >
                       {parsedChat.participants.map((p) => (
                         <option
@@ -507,7 +507,7 @@ export default function WhatsAppChatReaderPage() {
                         >
                           <div
                             className={cn(
-                              "relative max-w-[82%] sm:max-w-[68%] px-2.5 pt-1.5 pb-1.5 rounded-lg shadow-xs text-[14.2px] leading-[19px] break-words",
+                              "relative max-w-[82%] sm:max-w-[68%] px-2.5 pt-1.5 pb-1.5 rounded-lg shadow-xs text-[14.2px] leading-4.75 wrap-break-word",
                               isSelf
                                 ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef]"
                                 : "bg-white dark:bg-[#202c33] text-[#111b21] dark:text-[#e9edef]",
