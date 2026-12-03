@@ -22,6 +22,7 @@ import {
   ShieldAlert,
   AlignLeft,
   QrCode,
+  MessageSquare,
 } from "lucide-react";
 import { ForwardRefExoticComponent, RefAttributes } from "react";
 import { LucideProps } from "lucide-react";
@@ -197,6 +198,15 @@ export const tools: Tool[] = [
     icon: FileJson,
     keywords: ["json", "csv", "convert", "data", "format", "excel", "table"],
     route: "/tools/json-csv",
+  },
+  {
+    id: "whatsapp-chat-reader",
+    name: "WhatsApp Chat Reader",
+    category: "Files",
+    description: "Read exported WhatsApp .txt chats in an authentic WhatsApp-style view.",
+    icon: MessageSquare,
+    keywords: ["whatsapp", "chat", "reader", "txt", "export", "messages", "viewer"],
+    route: "/tools/whatsapp-chat-reader",
   },
   // Dates
   {
